@@ -44,8 +44,8 @@ export default function AdminDashboard() {
     setLoadingData(false);
   };
 
-  const updateStatus = async (table: string, id: string, status: string) => {
-    const { error } = await supabase.from(table).update({ status }).eq("id", id);
+  const updateStatus = async (table: "consultation_submissions" | "career_applications", id: string, status: string) => {
+    const { error } = await supabase.from(table).update({ status } as any).eq("id", id);
     if (error) {
       toast.error("Failed to update status");
     } else {
