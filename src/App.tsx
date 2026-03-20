@@ -9,6 +9,7 @@ import Login from "./pages/Login.tsx";
 import ClientDashboard from "./pages/ClientDashboard.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
