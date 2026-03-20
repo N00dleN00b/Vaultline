@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import {
-  Shield, AlertTriangle, TrendingUp, Users, Activity,
-  Lock, ChevronRight, BarChart3, Eye
+  Shield, AlertTriangle, TrendingUp, Activity,
+  Lock, ChevronRight, BarChart3, Eye, BookOpen, Users, Award
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
 const mockThreats = [
   { time: "2 min ago", type: "Credential Harvesting", severity: "high", source: "email-gateway", tactic: "T1566.001" },
@@ -26,6 +27,21 @@ const severityColors: Record<string, string> = {
   low: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
 };
 
+const pieData = [
+  { name: "Phishing", value: 38, color: "hsl(var(--primary))" },
+  { name: "Malware", value: 24, color: "hsl(0, 84%, 60%)" },
+  { name: "Unauthorized Access", value: 18, color: "hsl(38, 92%, 50%)" },
+  { name: "Data Exfiltration", value: 12, color: "hsl(217, 91%, 60%)" },
+  { name: "Other", value: 8, color: "hsl(280, 65%, 60%)" },
+];
+
+const trainingModules = [
+  { name: "Phishing Awareness", completion: 92, enrolled: 48 },
+  { name: "Password Hygiene", completion: 87, enrolled: 48 },
+  { name: "Data Handling", completion: 74, enrolled: 32 },
+  { name: "Incident Reporting", completion: 68, enrolled: 32 },
+];
+
 export default function DemoSection() {
   const { ref, isVisible } = useScrollReveal();
   const [locked, setLocked] = useState(false);
@@ -34,7 +50,7 @@ export default function DemoSection() {
   const handleInteraction = () => {
     const next = clickCount + 1;
     setClickCount(next);
-    if (next >= 4) setLocked(true);
+    if (next >= 6) setLocked(true);
   };
 
   return (
@@ -48,13 +64,13 @@ export default function DemoSection() {
             See your security dashboard in action
           </h2>
           <p className="mt-4 text-white/50 text-pretty max-w-lg mx-auto">
-            This is a sample of what VaultLine clients see every day. Interact
-            with the dashboard to explore — then book a consultation for the full picture.
+            This is a sample of what VaultLine clients see every day — including
+            real-time monitoring, threat analytics, and training progress. Interact
+            with the dashboard to explore.
           </p>
         </div>
 
         <div className={`relative max-w-5xl mx-auto ${isVisible ? "animate-reveal-up" : "opacity-0"}`}>
-          {/* Demo dashboard */}
           <div className={`rounded-xl border border-white/10 bg-white/[0.02] overflow-hidden ${locked ? "pointer-events-none" : ""}`}>
             {/* Dashboard header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
@@ -93,6 +109,86 @@ export default function DemoSection() {
               ))}
             </div>
 
+            {/* Middle row: Pie chart + Training */}
+            <div className="grid lg:grid-cols-2 gap-px bg-white/5">
+              {/* Threat Breakdown Pie Chart */}
+              <button onClick={handleInteraction} className="bg-vl-navy-deep p-6 text-left hover:bg-white/[0.02] transition-colors">
+                <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                  <BarChart3 size={14} className="text-primary/60" />
+                  Threat Breakdown
+                </h3>
+                <div className="flex items-center gap-6">
+                  <div className="w-[140px] h-[140px] shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={pieData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={38}
+                          outerRadius={65}
+                          paddingAngle={3}
+                          dataKey="value"
+                          stroke="none"
+                        >
+                          {pieData.map((entry, index) => (
+                            <Cell key={index} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          contentStyle={{
+                            background: "hsl(220, 40%, 13%)",
+                            border: "1px solid rgba(255,255,255,0.1)",
+                            borderRadius: "8px",
+                            fontSize: "11px",
+                            color: "white",
+                          }}
+                          formatter={(value: number) => [`${value}%`, ""]}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2 flex-1">
+                    {pieData.map((d) => (
+                      <div key={d.name} className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: d.color }} />
+                        <span className="text-[11px] text-white/50 flex-1">{d.name}</span>
+                        <span className="text-[11px] text-white/70 tabular-nums font-medium">{d.value}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </button>
+
+              {/* Training Progress */}
+              <button onClick={handleInteraction} className="bg-vl-navy-deep p-6 text-left hover:bg-white/[0.02] transition-colors">
+                <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                  <BookOpen size={14} className="text-primary/60" />
+                  Security Training Progress
+                </h3>
+                <div className="space-y-3">
+                  {trainingModules.map((m) => (
+                    <div key={m.name}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-[11px] text-white/60">{m.name}</span>
+                        <span className="text-[10px] text-white/40 tabular-nums">{m.completion}% · {m.enrolled} enrolled</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary/70 transition-all duration-700"
+                          style={{ width: `${m.completion}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 flex items-center gap-2 text-[10px] text-primary/60">
+                  <Award size={12} />
+                  <span>12 employees certified this quarter</span>
+                </div>
+              </button>
+            </div>
+
             {/* Threat feed */}
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
@@ -100,10 +196,7 @@ export default function DemoSection() {
                   <AlertTriangle size={14} className="text-amber-400" />
                   Recent Threat Activity
                 </h3>
-                <button
-                  onClick={handleInteraction}
-                  className="text-xs text-primary hover:underline"
-                >
+                <button onClick={handleInteraction} className="text-xs text-primary hover:underline">
                   View all →
                 </button>
               </div>
@@ -163,6 +256,23 @@ export default function DemoSection() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Training CTA */}
+        <div className={`max-w-5xl mx-auto mt-8 rounded-xl border border-white/5 bg-white/[0.02] p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 ${isVisible ? "animate-reveal-up" : "opacity-0"}`} style={{ animationDelay: "200ms" }}>
+          <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+            <BookOpen size={18} className="text-primary" />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-sm font-semibold text-white mb-0.5">Hands-on training included with every plan</h4>
+            <p className="text-xs text-white/40">
+              Every VaultLine client gets role-based security training, phishing simulations, and
+              guided onboarding to help your team use the dashboard confidently from day one.
+            </p>
+          </div>
+          <a href="#pricing" className="shrink-0 text-xs font-medium text-primary hover:underline flex items-center gap-1">
+            View plans <ChevronRight size={12} />
+          </a>
         </div>
       </div>
     </section>

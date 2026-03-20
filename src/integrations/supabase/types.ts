@@ -24,6 +24,7 @@ export type Database = {
           id: string
           linkedin_url: string | null
           phone: string | null
+          resume_url: string | null
           role_interest: string
           status: string
         }
@@ -36,6 +37,7 @@ export type Database = {
           id?: string
           linkedin_url?: string | null
           phone?: string | null
+          resume_url?: string | null
           role_interest: string
           status?: string
         }
@@ -48,6 +50,7 @@ export type Database = {
           id?: string
           linkedin_url?: string | null
           phone?: string | null
+          resume_url?: string | null
           role_interest?: string
           status?: string
         }
