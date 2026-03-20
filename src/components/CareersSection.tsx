@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { Briefcase, Send, CheckCircle, GraduationCap } from "lucide-react";
+import { Briefcase, Send, CheckCircle, GraduationCap, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -24,6 +24,8 @@ export default function CareersSection() {
   const { ref, isVisible } = useScrollReveal();
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
     full_name: "",
     email: "",
@@ -34,6 +36,21 @@ export default function CareersSection() {
     cover_letter: "",
   });
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowed = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+    if (!allowed.includes(file.type)) {
+      toast.error("Please upload a PDF or Word document.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File must be under 5MB.");
+      return;
+    }
+    setResumeFile(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.full_name.trim() || !form.email.trim() || !form.role_interest) {
@@ -41,6 +58,23 @@ export default function CareersSection() {
       return;
     }
     setLoading(true);
+
+    let resume_url: string | null = null;
+
+    if (resumeFile) {
+      const ext = resumeFile.name.split(".").pop();
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("resumes")
+        .upload(path, resumeFile);
+      if (uploadErr) {
+        toast.error("Failed to upload resume. Please try again.");
+        setLoading(false);
+        return;
+      }
+      resume_url = path;
+    }
+
     const { error } = await supabase.from("career_applications").insert({
       full_name: form.full_name.trim(),
       email: form.email.trim(),
@@ -49,7 +83,8 @@ export default function CareersSection() {
       experience_level: form.experience_level || null,
       linkedin_url: form.linkedin_url.trim() || null,
       cover_letter: form.cover_letter.trim() || null,
-    });
+      resume_url,
+    } as any);
     setLoading(false);
     if (error) {
       toast.error("Something went wrong. Please try again.");
@@ -185,6 +220,42 @@ export default function CareersSection() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Resume Upload */}
+              <div>
+                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                  Resume / CV
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                {resumeFile ? (
+                  <div className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
+                    <Upload size={14} className="text-primary shrink-0" />
+                    <span className="text-xs text-foreground truncate flex-1">{resumeFile.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => { setResumeFile(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background px-4 py-3 text-xs text-muted-foreground hover:bg-muted transition-colors"
+                  >
+                    <Upload size={14} />
+                    Upload PDF or Word document (max 5MB)
+                  </button>
+                )}
               </div>
 
               <div>
