@@ -6,7 +6,7 @@ const navLinks = [
   { label: "Services", href: "#services" },
   { label: "Pricing", href: "#pricing" },
   { label: "CMMC", href: "#cmmc" },
-  { label: "Why VaultLine", href: "#why" },
+  { label: "Resources", href: "#resources" },
 ];
 
 export default function Navbar() {
