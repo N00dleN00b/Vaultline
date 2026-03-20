@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Send, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const inquiryTypes = [
@@ -45,7 +46,7 @@ export default function ConsultationForm() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.inquiryType) {
       toast.error("Please fill in all required fields.");
@@ -56,11 +57,24 @@ export default function ConsultationForm() {
       return;
     }
     setStatus("submitting");
-    // Simulate submission
-    setTimeout(() => {
+
+    const { error } = await supabase.from("consultation_submissions").insert({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      company_name: form.company.trim() || null,
+      employee_count: form.employees || null,
+      inquiry_type: form.inquiryType,
+      availability: form.availability.length > 0 ? form.availability : null,
+      message: form.message.trim() || null,
+    });
+
+    if (error) {
+      setStatus("error");
+      toast.error("Something went wrong. Please try again.");
+    } else {
       setStatus("success");
       toast.success("Your consultation request has been submitted!");
-    }, 1500);
+    }
   };
 
   if (status === "success") {
@@ -115,7 +129,6 @@ export default function ConsultationForm() {
             onSubmit={handleSubmit}
             className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-8 md:p-10 space-y-6"
           >
-            {/* Name & Email */}
             <div className="grid sm:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-medium text-white/60 mb-1.5">
@@ -145,7 +158,6 @@ export default function ConsultationForm() {
               </div>
             </div>
 
-            {/* Company & Size */}
             <div className="grid sm:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-medium text-white/60 mb-1.5">
@@ -178,7 +190,6 @@ export default function ConsultationForm() {
               </div>
             </div>
 
-            {/* Inquiry Type */}
             <div>
               <label className="block text-xs font-medium text-white/60 mb-2.5">
                 What can we help you with? <span className="text-primary">*</span>
@@ -201,7 +212,6 @@ export default function ConsultationForm() {
               </div>
             </div>
 
-            {/* Availability */}
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-white/60 mb-2.5">
                 <Clock size={13} />
@@ -225,7 +235,6 @@ export default function ConsultationForm() {
               </div>
             </div>
 
-            {/* Message */}
             <div>
               <label className="block text-xs font-medium text-white/60 mb-1.5">
                 Questions, comments, or concerns
@@ -240,7 +249,6 @@ export default function ConsultationForm() {
               />
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={status === "submitting"}
