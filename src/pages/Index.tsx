@@ -31,8 +31,8 @@ export default function Index() {
       <AboutSection />
       <ResourcesSection />
       <FAQSection />
-      <CareersSection />
       <ConsultationForm />
+      <CareersSection />
       <Footer />
     </>
   );
