@@ -58,7 +58,10 @@ export default function ConsultationForm() {
     }
     setStatus("submitting");
 
+    const submissionId = crypto.randomUUID();
+
     const { error } = await supabase.from("consultation_submissions").insert({
+      id: submissionId,
       name: form.name.trim(),
       email: form.email.trim(),
       company_name: form.company.trim() || null,
@@ -72,6 +75,18 @@ export default function ConsultationForm() {
       setStatus("error");
       toast.error("Something went wrong. Please try again.");
     } else {
+      // Send confirmation email (fire-and-forget)
+      supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "consultation-confirmation",
+          recipientEmail: form.email.trim(),
+          idempotencyKey: `consultation-confirm-${submissionId}`,
+          templateData: {
+            name: form.name.trim(),
+            inquiryType: form.inquiryType,
+          },
+        },
+      });
       setStatus("success");
       toast.success("Your consultation request has been submitted!");
     }
